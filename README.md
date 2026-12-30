@@ -22,10 +22,10 @@ The app opens with a sample book pre-loaded so you can see every feature immedia
 - **Design the cover** — every field on the cover is editable:
   | Field | Sample value | Notes |
   | --- | --- | --- |
-  | Publisher | `O'Reilly` | Printed in the palette's accent colour |
-  | Author | `Chip Huyen` | Bottom-right |
-  | Book title | `AI Engineering` | Oversized display type, auto-fitted |
-  | Blurb | `Building Applications with Foundation Models` | Under the title |
+  | Publisher | `NT-Story` | Printed in the palette's accent colour |
+  | Author | `Hoàng Sói` | Bottom-right |
+  | Book title | `Cinderella` | Oversized display type, auto-fitted |
+  | Blurb | `Story of a wolf` | Under the title |
 
   Plus three typefaces (Modern, Classic, Soft), six colour palettes, three built-in artworks (Solstice, Botanica, Atlas), the owl plate, and your own artwork upload (PNG, JPG, SVG, WebP up to 6 MB). A **Shuffle** button rolls a fresh combination.
 - **Read** — a full-screen reading preview with page-turn navigation (arrow keys, click, buttons, thumbnails), and an "All pages" sheet on phones.

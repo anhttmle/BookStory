@@ -131,76 +131,198 @@ export function resolveArtwork(book: Pick<Book, 'artwork' | 'palette'>): string 
   return preset.image(PALETTES[book.palette]);
 }
 
-export const SAMPLE_MARKDOWN = `# Building with foundation models
+export const SAMPLE_MARKDOWN = `# **CÔ BÉ QUÀNG KHĂN ĐỎ**
 
-Every new software platform begins with a small set of primitives. For personal computing it was the window. For the web it was the link. For AI applications, the primitive is the **foundation model**: a large, general-purpose system that can be adapted to a surprising range of tasks through language.
+*Thiên phóng sự của một con sói — Chuyện rừng xanh dưới ánh sáng văn minh*
 
-The shift is subtle but profound. We are no longer only writing rules; we are designing the conditions under which a model can be useful. That discipline — part systems engineering, part product design, part evaluation science — is what we call *AI engineering*.
+Tôi vốn là một con sói.
 
-## From prompt to product
+Nói thế để độc giả khỏi phải mất công suy đoán. Trong cái xã hội mà người ta thường đánh giá một sinh vật qua bộ lông, cái mõm và số răng nanh, thì tôi chẳng có gì để chối cãi. Tôi có lông xám, răng nhọn, mắt vàng và một cái bụng thường xuyên biểu tình vì đói.
 
-A demo asks, *Can the model do this once?* A product asks, *Can it do this reliably, for everyone, at a cost that makes sense?* The distance between those questions is where most of the work lives.
+Nhưng xin độc giả chớ vội kết luận rằng cứ có răng nanh thì nhất định phải ăn thịt người. Nếu cái lý luận ấy đúng, thì những ông chủ lò mổ hẳn phải được phong làm chúa tể của địa ngục.
 
-A useful application is built in layers:
+Tôi sống trong rừng.
 
-- **The interface** turns intent into clear instructions and gives people a way to recover when something goes wrong.
-- **The orchestration layer** retrieves context, calls tools, checks outputs, and decides what happens next.
-- **The model layer** supplies language, reasoning, and perception — but it is never the whole system.
-- **The evaluation layer** measures quality with real examples, so that changes are driven by evidence rather than vibes.
+Một khu rừng nghèo, nơi cây cối mọc tự nhiên, thú vật kiếm ăn tự túc, và chưa có bất kỳ tổ chức từ thiện nào đứng ra phát gạo cứu đói cho những con sói thất nghiệp như tôi.
 
-> The model is the engine, not the car. Users experience the whole vehicle — the steering, the brakes, and the road.
+Sáng hôm ấy, tôi đang đi tìm thức ăn thì gặp một cô bé.
 
-Consider a support assistant for a small online bookstore. Before choosing a model, the team writes down the jobs it must do: find an order, explain a return policy, recommend a next title. Each job becomes a test case. Suddenly the question is no longer "Which model is smartest?" but "Which design gets these jobs done safely?"
+Cô bé đội chiếc mũ đỏ, khoác chiếc khăn đỏ, xách một giỏ bánh và điệu bộ hồn nhiên đến mức khiến tôi phải nghi ngờ về trình độ giáo dục gia đình em.
 
-## A small example
+Tôi tiến lại gần, nở một nụ cười thân thiện nhất mà bộ mặt sói có thể cho phép.
 
-Here is the simplest useful pattern: give the model a clear role, the context it needs, and a way to say "I don't know."
+– Chào cháu!
 
-\`\`\`python
-def answer(question, passages, client):
-    context = "\\n\\n".join(passages)
-    prompt = f"""Answer using only the sources below.
-If the answer is missing, say you don't know.
+Cô bé nhìn tôi, chẳng những không sợ hãi mà còn đáp:
 
-Sources:
-{context}
+– Cháu chào bác sói!
 
-Question: {question}"""
-    return client.generate(prompt, temperature=0.2)
-\`\`\`
+Thật là một nền giáo dục đáng kinh ngạc! Một đứa trẻ được dạy phải lễ phép với cả những kẻ có khả năng ăn thịt mình.
 
-Retrieval supplies the knowledge; the prompt supplies the boundaries. Neither is glamorous, and together they turn a general model into a dependable shop assistant.
+Tôi hỏi:
 
-## Evaluation is the craft
+– Cháu đi đâu mà ăn mặc đỏ rực thế kia?
 
-Teams often begin with a handful of examples and a good deal of intuition. That is a fine place to start, but intuition does not scale. A simple evaluation set — thirty to fifty realistic cases, each with a clear expected behavior — will teach you more than another week of prompt tinkering.
+– Cháu mang bánh và rượu đến thăm bà ngoại. Bà cháu ốm ạ.
 
-| Layer | Question to ask | What to measure |
-| --- | --- | --- |
-| Relevance | Did we retrieve the right context? | Hit rate, rank |
-| Faithfulness | Is the answer grounded? | Supported claims |
-| Experience | Is it clear and fast? | Latency, edits |
+Tôi gật gù. Một câu chuyện cảm động. Trong cái xã hội mà người già bị bỏ mặc, trẻ con phải tự đi xuyên rừng để chăm sóc người thân, thì tình cảm gia đình quả là thứ tài sản hiếm hoi còn sót lại.
 
-Look for failures as carefully as successes. A wrong answer that sounds confident is a design signal: add a citation, ask for clarification, or refuse. The goal is not a model that never errs. It is a system that fails visibly, gracefully, and rarely.
+Tôi hỏi tiếp:
 
-## The human in the loop
+– Bà cháu ở đâu?
 
-The most durable AI products keep people in control. They show their sources. They make uncertainty visible. They let a reader edit, undo, or ask again. Trust is not a feature you add at the end; it is built line by line into the experience.
+– Ở căn nhà cuối rừng, sau cây sồi lớn ạ.
 
-Foundation models will keep changing. Models will grow cheaper, faster, and more capable. But the craft of turning capability into something useful and trustworthy belongs to the people who design the system around it.
+Tôi đứng lặng.
 
-That is the work — and it has only just begun.
+Độc giả thử nghĩ xem: Một đứa trẻ gặp một con thú dữ giữa rừng, tự khai địa chỉ nhà bà, kể rõ mục đích chuyến đi, lại còn cho biết tình trạng sức khỏe của người trong nhà.
+
+Nếu đây không phải là sự ngây thơ thì tôi cũng không biết gọi nó là gì.
+
+Tôi bỗng nảy ra một ý định.
+
+Không phải vì tôi độc ác. Mà bởi cái bụng đói đôi khi có những lập luận rất thuyết phục.
+
+Tôi nói:
+
+– Cháu ạ, đường đến nhà bà còn xa. Hay cháu hái ít hoa tặng bà. Người già thường thích những thứ đẹp đẽ.
+
+Cô bé reo lên, rồi chạy vào bụi hoa.
+
+Tôi lập tức phóng đi.
+
+Căn nhà của bà ngoại nằm giữa rừng, bé nhỏ, cũ kỹ và có một cánh cửa đóng hờ.
+
+Tôi gõ cửa.
+
+– Ai đấy?
+
+– Cháu đây, bà ơi! – tôi đáp bằng một giọng cố làm cho giống trẻ con.
+
+Bà lão mở cửa.
+
+Vừa trông thấy tôi, bà tái mặt.
+
+Tôi cũng tái mặt.
+
+Bởi tôi nhận ra bà già này không hề giống những gì tôi tưởng tượng. Bà có vẻ khỏe mạnh, nhanh nhẹn, và đặc biệt là một cái nhìn đầy nghi hoặc.
+
+– Mày là ai?
+
+Tôi chưa kịp trả lời thì bà đã hét lên.
+
+Thật bất công! Một con sói chưa kịp trình bày hoàn cảnh kinh tế đã bị kết án bằng ngoại hình.
+
+Trong lúc hoảng loạn, tôi lao vào nhà, bà lão chạy trốn. Cuối cùng, tôi giành được quyền kiểm soát căn nhà.
+
+Tôi quyết định nằm lên giường chờ cô bé.
+
+Đó là một quyết định sai lầm mà sau này tôi phải trả giá rất đắt.
+
+Một lúc sau, cô bé đến.
+
+– Bà ơi!
+
+Tôi kéo chăn lên tận cổ, cố gắng tạo ra một vẻ ngoài hiền hậu.
+
+Cô bé bước vào, đặt giỏ bánh xuống bàn rồi tiến lại gần giường.
+
+Em nhìn tôi một hồi.
+
+– Bà ơi, sao tai bà to thế?
+
+Tôi đáp:
+
+– Để nghe cháu rõ hơn.
+
+– Sao mắt bà to thế?
+
+– Để nhìn cháu rõ hơn.
+
+– Sao tay bà to thế?
+
+– Để ôm cháu chặt hơn.
+
+Cô bé im lặng vài giây.
+
+Rồi em hỏi câu cuối cùng:
+
+– Bà ơi, sao mồm bà to thế?
+
+Tôi không trả lời ngay.
+
+Tôi nghĩ đến thân phận mình, đến những định kiến xã hội, đến cái bụng đói từ sáng đến giờ, và đến sự bất công của một thế giới luôn bắt những kẻ yếu thế phải giải thích cho sự tồn tại của mình.
+
+Rồi tôi nói:
+
+– Để ăn thịt cháu!
+
+Tôi vừa dứt lời thì cô bé hét lên.
+
+Tôi lao tới.
+
+Nhưng chưa kịp chạm vào chiếc khăn đỏ thì một tiếng động khủng khiếp vang lên từ ngoài cửa.
+
+Một người thợ săn!
+
+Ông ta xông vào, tay cầm súng, mắt sáng rực như thể vừa tìm thấy cơ hội thăng tiến trong sự nghiệp bảo vệ trật tự rừng xanh.
+
+Tôi chưa kịp giải thích rằng mọi chuyện có phần phức tạp hơn những gì ông ta nhìn thấy thì một tiếng nổ vang lên.
+
+Tôi ngã xuống.
+
+Khi tỉnh dậy, tôi nằm trong bụng mình... không, xin lỗi, tôi nằm trên sàn nhà, bên cạnh là cô bé và bà ngoại.
+
+Tôi không chết.
+
+Nhưng người thợ săn đã khâu cho tôi một bài học nhớ đời bằng những lời đe dọa và một cuộc kiểm tra thân thể vô cùng nhục nhã.
+
+Cô bé được ôm chầm lấy bà.
+
+Bà ngoại khóc.
+
+Người thợ săn được ca ngợi.
+
+Còn tôi, kẻ duy nhất trong câu chuyện không được hỏi ý kiến, bị gọi là quái vật.
+
+Vài ngày sau, câu chuyện lan khắp khu rừng.
+
+Người ta kể rằng một con sói gian ác đã định ăn thịt cô bé quàng khăn đỏ và bà ngoại, nhưng cuối cùng bị người thợ săn trừng trị.
+
+Các loài thú kéo nhau đến nghe kể. Những con cáo gật gù. Những con thỏ run rẩy. Những con nai lên án.
+
+Tôi nằm trong hang, nghe tiếng thiên hạ bình phẩm về mình qua những lời truyền miệng.
+
+Tôi không trách họ.
+
+Bởi trong một xã hội mà ai cũng cần một kẻ ác để chứng minh mình là người tốt, thì một con sói như tôi quả là nhân vật vô cùng thuận tiện.
+
+Tôi chỉ có một điều muốn nói với độc giả:
+
+**Tôi không phủ nhận mình là sói. Tôi chỉ phản đối việc người ta cho rằng mọi con sói đều phải sống theo đúng vai diễn mà thiên hạ đã viết sẵn cho chúng.**
+
+Còn cô bé quàng khăn đỏ?
+
+Nghe nói sau hôm ấy, em được nhà trường tuyên dương vì tinh thần dũng cảm, bà ngoại được hội phụ nữ thăm hỏi, người thợ săn được thưởng một tấm bằng khen.
+
+Riêng tôi, ngoài việc mất danh dự, mất tự do và mất cơ hội được trình bày, còn bị mang tiếng là một con sói háu ăn.
+
+Thế mới biết, ở đời, có những kẻ chỉ cần mặc áo đỏ là được gọi là ngây thơ, có những kẻ chỉ cần cầm súng là được gọi là anh hùng, còn có những kẻ, dù chưa kịp mở miệng, đã bị gọi là súc sinh.
+
+**Tôi là con sói. Và tôi đã thua. Không phải vì tôi thiếu răng nanh, mà vì tôi đã sinh ra trong một câu chuyện mà người khác có quyền viết kết cục.**
+
+*Hết.*
 `;
 
 export const SAMPLE_BOOK: Book = {
-  title: 'AI Engineering',
-  blurb: 'Building Applications with Foundation Models',
-  author: 'Chip Huyen',
-  publisher: "O'Reilly",
+  title: 'Cinderella',
+  blurb: 'Story of a wolf',
+  author: 'Hoàng Sói',
+  publisher: 'NT-Story',
   markdown: SAMPLE_MARKDOWN,
   palette: 'vermilion',
   typeface: 'modern',
-  artwork: { kind: 'preset', id: 'owl' },
+  artwork: { kind: 'preset', id: 'atlas' },
 };
 
 export const BLANK_BOOK: Book = {

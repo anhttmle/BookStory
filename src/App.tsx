@@ -209,7 +209,7 @@ export default function App() {
       eyebrow: 'Sample edition',
       title: 'Load the sample book?',
       description:
-        'This replaces your current manuscript and cover with “AI Engineering” by Chip Huyen, including the Night owl cover.',
+        'This replaces your current manuscript and cover with “Cinderella” by Hoàng Sói, including the Atlas cover.',
       confirmLabel: 'Load sample',
       cancelLabel: 'Keep my book',
       onConfirm: () => {

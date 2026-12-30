@@ -110,7 +110,7 @@ export function TopBar({
                 </span>
                 <span>
                   <strong>Load sample book</strong>
-                  <small>AI Engineering by Chip Huyen</small>
+                  <small>Cinderella by Hoàng Sói</small>
                 </span>
               </button>
               <span className="project-menu__rule" />
