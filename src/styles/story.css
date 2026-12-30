@@ -1,0 +1,419 @@
+/* ------------------------------------------------------------------ */
+/* Story pages — 7 × 9 in, rendered at 700 × 900 css pixels            */
+/* Layout contract with src/lib/markdown.ts:                           */
+/*   content column = 536px wide, 722px tall                          */
+/* ------------------------------------------------------------------ */
+
+.story-page {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 700px;
+  height: 900px;
+  padding: 62px 82px 46px;
+  overflow: hidden;
+  font-family: 'Newsreader Variable', Georgia, 'Times New Roman', serif;
+}
+
+.story-page__header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 16px;
+  line-height: 16px;
+  font-family: 'Manrope Variable', system-ui, sans-serif;
+  font-size: 8.3px;
+  font-weight: 750;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.story-page__running {
+  max-width: 72%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.story-page__running--right {
+  max-width: 28%;
+  text-align: right;
+}
+
+.story-page__content {
+  flex: none;
+  height: 722px;
+  margin-top: 20px;
+  overflow: hidden;
+}
+
+.story-page__footer {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 16px;
+  margin-top: 18px;
+}
+
+.story-page__rule {
+  width: 22px;
+  height: 1px;
+  opacity: 0.68;
+}
+
+.story-page__num {
+  font-family: 'Manrope Variable', system-ui, sans-serif;
+  font-size: 8.6px;
+  font-weight: 750;
+  letter-spacing: 0.16em;
+  color: var(--muted);
+}
+
+.story-page__blank {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  height: 100%;
+  text-align: center;
+}
+
+.story-page__blank-ornament {
+  width: 26px;
+  height: 2px;
+  border-radius: 2px;
+  opacity: 0.8;
+}
+
+.story-page__blank p {
+  margin: 0;
+  font-family: 'Newsreader Variable', Georgia, serif;
+  font-style: italic;
+  font-size: 19px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+/* ------------------------------------------------------------------ */
+/* Markdown typography                                                 */
+/* ------------------------------------------------------------------ */
+
+.story-body {
+  display: flex;
+  flex-direction: column;
+  font-family: 'Newsreader Variable', Georgia, 'Times New Roman', serif;
+  font-weight: 400;
+  font-size: 15.5px;
+  line-height: 1.68;
+  color: var(--ink);
+  font-optical-sizing: auto;
+}
+
+.story-body > * {
+  flex: none;
+}
+
+.story-body p {
+  margin: 0 0 10px;
+  text-align: justify;
+  hyphens: manual;
+  -webkit-hyphens: manual;
+  overflow-wrap: break-word;
+}
+
+.story-body h1,
+.story-body h2,
+.story-body h3,
+.story-body h4,
+.story-body h5,
+.story-body h6 {
+  margin: 0;
+  font-family: 'Fraunces Variable', Georgia, 'Times New Roman', serif;
+  font-weight: 600;
+  color: var(--ink);
+  text-align: left;
+  hyphens: manual;
+}
+
+.story-body h1 {
+  margin: 0 0 17px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--rule);
+  font-size: 34px;
+  line-height: 1.08;
+  letter-spacing: -0.022em;
+}
+
+.story-body h2 {
+  margin: 20px 0 7px;
+  font-size: 23px;
+  line-height: 1.17;
+  letter-spacing: -0.015em;
+}
+
+.story-body h3 {
+  margin: 16px 0 5px;
+  font-family: 'Manrope Variable', system-ui, sans-serif;
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1.4;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--deep);
+}
+
+.story-body h4 {
+  margin: 13px 0 4px;
+  font-family: 'Manrope Variable', system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 760;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.story-body h5,
+.story-body h6 {
+  margin: 12px 0 4px;
+  font-family: 'Manrope Variable', system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 740;
+  line-height: 1.4;
+}
+
+.story-body strong {
+  font-weight: 660;
+  color: var(--ink);
+}
+
+.story-body em {
+  font-style: italic;
+}
+
+.story-body a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+
+.story-body blockquote {
+  margin: 12px 0;
+  padding: 2px 0 2px 18px;
+  border-left: 3px solid var(--accent);
+  font-family: 'Fraunces Variable', Georgia, serif;
+  font-style: italic;
+  font-weight: 450;
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--deep);
+}
+
+.story-body blockquote p {
+  margin: 0;
+  text-align: left;
+}
+
+.story-body blockquote p + p {
+  margin-top: 8px;
+}
+
+.story-body ul,
+.story-body ol {
+  margin: 6px 0 12px;
+  padding-left: 22px;
+}
+
+.story-body li {
+  margin: 4px 0;
+  padding-left: 3px;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+.story-body li::marker {
+  color: var(--accent);
+  font-weight: 650;
+}
+
+.story-body li p {
+  margin: 0 0 4px;
+  text-align: left;
+}
+
+.story-body li > ul,
+.story-body li > ol {
+  margin: 3px 0 2px;
+}
+
+.story-body ul.contains-task-list {
+  padding-left: 2px;
+  list-style: none;
+}
+
+.story-body .task-list-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.story-body .task-list-item input[type='checkbox'] {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  margin: 6px 0 0;
+  accent-color: var(--accent);
+}
+
+.story-body code {
+  padding: 1.5px 5px;
+  border-radius: 4px;
+  background: #f3eee5;
+  font-family: 'JetBrains Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  font-size: 12px;
+  font-weight: 500;
+  color: #a54227;
+}
+
+.story-body pre {
+  margin: 12px 0;
+  padding: 13px 16px 14px;
+  border: 1px solid #e8e0d3;
+  border-left: 3px solid var(--accent);
+  border-radius: 8px;
+  background: #f5f0e7;
+  overflow: hidden;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.story-body pre code {
+  display: block;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  font-family: 'JetBrains Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  font-size: 11.6px;
+  font-weight: 450;
+  line-height: 1.6;
+  color: #2d2823;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.story-body table {
+  width: 100%;
+  margin: 12px 0;
+  border-collapse: collapse;
+  font-family: 'Manrope Variable', system-ui, sans-serif;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+.story-body thead {
+  display: table-header-group;
+}
+
+.story-body th {
+  padding: 0 10px 7px 0;
+  border-bottom: 1.5px solid var(--ink);
+  font-size: 8.8px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-align: left;
+  text-transform: uppercase;
+  vertical-align: bottom;
+  color: var(--ink);
+}
+
+.story-body td {
+  padding: 7px 10px 7px 0;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: top;
+}
+
+.story-body tbody tr:last-child td {
+  border-bottom-color: var(--rule);
+}
+
+.story-body hr {
+  width: 34%;
+  height: 1px;
+  margin: 18px auto;
+  border: 0;
+  background: var(--rule);
+}
+
+.story-body img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 468px;
+  margin: 8px auto;
+  border-radius: 6px;
+  object-fit: contain;
+}
+
+.story-body .dropcap {
+  float: left;
+  margin: 1px 0 0;
+  padding: 5px 8px 0 0;
+  font-family: 'Fraunces Variable', Georgia, serif;
+  font-style: normal;
+  font-weight: 600;
+  font-size: 56px;
+  line-height: 0.8;
+  color: var(--accent);
+}
+
+/* Hidden host used to measure blocks while paginating. */
+.pagination-host {
+  position: fixed;
+  top: 0;
+  left: -10000px;
+  z-index: -1;
+  width: 536px;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.pagination-probe {
+  width: 536px;
+}
+
+/* Unscaled pages mounted only while exporting to PDF. */
+.export-stage {
+  position: fixed;
+  top: 0;
+  left: -20000px;
+  z-index: -1;
+  width: 700px;
+  pointer-events: none;
+}
+
+.export-book {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.pdf-page {
+  width: 700px;
+  height: 900px;
+  flex: none;
+  overflow: hidden;
+  background: #fffdf9;
+}
+
+.pdf-page .page {
+  width: 700px;
+  height: 900px;
+}

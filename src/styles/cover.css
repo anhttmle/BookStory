@@ -1,0 +1,212 @@
+/* ------------------------------------------------------------------ */
+/* Book pages: shared                                                  */
+/* ------------------------------------------------------------------ */
+
+.page {
+  position: relative;
+  width: 700px;
+  height: 900px;
+  overflow: hidden;
+  flex: none;
+}
+
+.page-swap {
+  width: 700px;
+  height: 900px;
+  animation: pageSwap 0.34s cubic-bezier(0.22, 0.8, 0.26, 1);
+}
+
+@keyframes pageSwap {
+  from {
+    opacity: 0;
+    transform: translateY(9px) scale(0.992);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.publisher-mark {
+  display: inline-flex;
+  align-items: flex-start;
+  font-family: 'Archivo Variable', 'Helvetica Neue', Arial, sans-serif;
+  font-weight: 800;
+  letter-spacing: 0.004em;
+  line-height: 1.1;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.publisher-mark sup {
+  margin-left: 0.08em;
+  margin-top: 0.3em;
+  font-size: 0.4em;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+.publisher-mark--centered {
+  letter-spacing: 0.06em;
+}
+
+/* ------------------------------------------------------------------ */
+/* Front cover — modelled on the supplied reference layout             */
+/* ------------------------------------------------------------------ */
+
+.cover-page {
+  position: relative;
+  overflow: hidden;
+  font-family: 'Archivo Variable', 'Helvetica Neue', Arial, sans-serif;
+}
+
+.cover__heading {
+  position: relative;
+  z-index: 3;
+  padding: 45px 46px 0;
+}
+
+.cover__title {
+  margin: 33px 0 0;
+  padding: 0;
+  font-optical-sizing: auto;
+}
+
+.cover__title-line {
+  display: block;
+  white-space: nowrap;
+}
+
+.cover__blurb {
+  margin: 2px 0 0;
+  padding: 0;
+  line-height: 1.2;
+  font-optical-sizing: auto;
+}
+
+.cover__art {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.cover__art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  user-select: none;
+}
+
+.cover__author {
+  position: absolute;
+  right: 51px;
+  bottom: 41px;
+  z-index: 4;
+  font-optical-sizing: auto;
+  line-height: 1.12;
+  letter-spacing: -0.012em;
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------------ */
+/* Title page                                                          */
+/* ------------------------------------------------------------------ */
+
+.title-page {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 78px 70px 56px;
+  overflow: hidden;
+  font-family: 'Archivo Variable', 'Helvetica Neue', Arial, sans-serif;
+}
+
+.title-page__top {
+  flex: none;
+  display: flex;
+  justify-content: center;
+}
+
+.title-page__center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  margin-top: 160px;
+}
+
+.title-page__ornament {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 178px;
+}
+
+.title-page__ornament span {
+  flex: 1;
+  height: 1px;
+  background: var(--rule);
+}
+
+.title-page__ornament i {
+  display: block;
+  width: 7px;
+  height: 7px;
+  border-radius: 1px;
+  transform: rotate(45deg);
+}
+
+.title-page__title {
+  margin: 34px 0 0;
+  padding: 0;
+  max-width: 100%;
+  text-align: center;
+  color: var(--ink);
+  font-optical-sizing: auto;
+}
+
+.title-page__title span {
+  display: block;
+  white-space: nowrap;
+}
+
+.title-page__blurb {
+  margin: 26px 0 0;
+  max-width: 452px;
+  font-family: 'Newsreader Variable', Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 21px;
+  line-height: 1.45;
+  letter-spacing: 0.002em;
+  text-align: center;
+}
+
+.title-page__bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+  margin-top: auto;
+}
+
+.title-page__author {
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.title-page__foot-rule {
+  width: 26px;
+  height: 2px;
+  border-radius: 2px;
+  opacity: 0.85;
+}
