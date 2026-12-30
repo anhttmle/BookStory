@@ -8,9 +8,11 @@ import {
   FilePlus2,
   LoaderCircle,
   Sparkles,
+  WandSparkles,
 } from 'lucide-react';
+import { href } from '../lib/router';
 
-function BrandMark() {
+export function BrandMark() {
   return (
     <span className="brand-mark" aria-hidden="true">
       <svg viewBox="0 0 36 36" role="presentation">
@@ -73,7 +75,7 @@ export function TopBar({
         <div className="brand" aria-label="BookStory">
           <BrandMark />
           <span className="brand-word">
-            Book<em>Story</em>
+            NT<em>Story</em>
           </span>
           <span className="brand-pill">Studio</span>
         </div>
@@ -134,6 +136,10 @@ export function TopBar({
       </div>
 
       <div className="topbar__actions">
+        <a className="btn btn--ghost" href={href('interview')} aria-label="Create with AI" title="Create with AI">
+          <WandSparkles size={16} />
+          <span>Create with AI</span>
+        </a>
         <button type="button" className="btn btn--ghost" onClick={onPreviewBook} aria-label="Read book">
           <BookOpen size={16} />
           <span>Read book</span>

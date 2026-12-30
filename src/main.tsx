@@ -8,10 +8,10 @@ import '@fontsource-variable/archivo/wght.css';
 import '@fontsource/dm-serif-display/400.css';
 import '@fontsource-variable/jetbrains-mono/wght.css';
 import './styles.css';
-import App from './App';
+import Root from './Root';
 
 createRoot(document.getElementById('root') as HTMLElement).render(
   <StrictMode>
-    <App />
+    <Root />
   </StrictMode>,
 );

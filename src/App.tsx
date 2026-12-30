@@ -20,6 +20,7 @@ import {
   slugifyFilename,
 } from './data/book';
 import { useFontsReady } from './hooks';
+import { applyGenerated, isUntouchedBook } from './lib/generated';
 import { paginateMarkdown } from './lib/markdown';
 import type { Book, ExportProgress, StoryPageData } from './types';
 
@@ -38,7 +39,13 @@ function downloadTextFile(filename: string, text: string) {
   window.setTimeout(() => URL.revokeObjectURL(url), 1500);
 }
 
-export default function App() {
+export default function App({
+  generated = null,
+  onGeneratedHandled,
+}: {
+  generated?: string | null;
+  onGeneratedHandled?: () => void;
+}) {
   const [book, setBook] = useState<Book>(() => loadStoredBook());
   const [pages, setPages] = useState<StoryPageData>([[]]);
   const [saveState, setSaveState] = useState<'saved' | 'saving'>('saved');
@@ -60,14 +67,30 @@ export default function App() {
     setToast({ message, key: Date.now() + toastCounter.current });
   }, []);
 
+  /* Flush a pending save if the user leaves the editor. */
+  const pendingSave = useRef<Book | null>(null);
+  useEffect(
+    () => () => {
+      if (!pendingSave.current) return;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(pendingSave.current));
+      } catch {
+        // Storage is full; nothing more can be done while leaving.
+      }
+    },
+    [],
+  );
+
   /* Auto-save the draft locally. */
   useEffect(() => {
     if (firstSave.current) {
       firstSave.current = false;
       return;
     }
+    pendingSave.current = book;
     setSaveState('saving');
     const timer = window.setTimeout(() => {
+      pendingSave.current = null;
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(book));
         setSaveState('saved');
@@ -78,6 +101,30 @@ export default function App() {
     }, 450);
     return () => window.clearTimeout(timer);
   }, [book, notify]);
+
+  /* Open a book generated from interview answers. */
+  useEffect(() => {
+    if (!generated) return;
+    onGeneratedHandled?.();
+    const apply = () => {
+      setBook((previous) => applyGenerated(previous, generated));
+      setPreviewTab('inside');
+      setPreviewPage(2);
+      setMobileTab('write');
+      notify('Your generated book is ready to edit.');
+    };
+    if (book.markdown === generated) return;
+    if (isUntouchedBook(book)) return apply();
+    setConfirmConfig({
+      eyebrow: 'Generated book',
+      title: 'Replace your current story?',
+      description: 'This replaces the manuscript and title in the editor. If you keep your story, you can reopen the generated book from Create with AI.',
+      confirmLabel: 'Open generated book',
+      cancelLabel: 'Keep my story',
+      onConfirm: apply,
+    });
+    // Runs once per generated book.
+  }, [generated]);
 
   /* Re-flow the manuscript into pages. Runs once immediately (fallback
      metrics) and again as soon as webfonts are ready for exact line breaks. */

@@ -7,13 +7,39 @@ The default sample cover follows the layout in `cover-example.png`: publisher ma
 ## Getting started
 
 ```bash
-npm install
-npm run dev      # http://localhost:5173
-npm run build    # type-check + production bundle in dist/
-npm run preview  # serve the production build
+make install     # npm ci
+make setup       # create admin credentials in .env
+make stt-setup   # download the speech model (~72 MB, optional)
+make dev         # backend + http://localhost:5173
+make build       # type-check + production bundle in dist/
+make preview     # backend + production build
+make test        # backend tests
 ```
 
+`npm run dev` starts only the editor. The AI and admin features need the backend, which the `make` targets start for you.
+
 The app opens with a sample book pre-loaded so you can see every feature immediately.
+
+## Create a book with AI
+
+1. Copy `.env.example` to `.env` (or run `make setup`) and set `GEMINI_API_KEY` and `GEMINI_MODEL`.
+2. Open `http://localhost:5173/#/admin` and log in with `ADMIN_USERNAME` and `ADMIN_PASSWORD` from `.env`.
+3. Edit the interview questions, choose the active system prompt, and pick an AI provider.
+4. In the editor, choose **Create with AI**, sign up, and answer each question by typing or speaking. **Generate book** opens the result in the editor.
+
+### AI providers
+
+Gemini is the default. OpenAI, Anthropic Claude, and any OpenAI-compatible API (OpenRouter, Groq, Ollama, and others) become selectable once their variables are set in `.env`. See `.env.example` for the full list. Keys are only read by the backend; restart it after editing `.env`.
+
+Accounts, questions, prompts, and settings are stored in `data/bookstory.db`. Each user can generate 10 books per hour by default (`GENERATE_LIMIT_PER_HOUR`).
+
+### Voice input
+
+Speech is transcribed live on the server with [Gipformer 1.5 Streaming](https://huggingface.co/g-group-ai-lab/gipformer1.5-68M-rnnt-streaming) by G-Group AI Lab, run through [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx).
+
+- The model recognizes **Vietnamese only** and outputs text without punctuation.
+- The model is licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/), which **does not permit commercial use**. It is downloaded separately and is not part of this repository.
+- Browsers allow microphone access only on `localhost` or over HTTPS. When serving over HTTPS, set `COOKIE_SECURE=true`.
 
 ## What you can do
 
@@ -60,11 +86,17 @@ src/
     ReaderOverlay.tsx     full-screen reading preview
     ExportOverlay.tsx     export progress / success / error dialog
     TopBar.tsx, ConfirmDialog.tsx, Toast.tsx, PageScaler.tsx
-  styles/                 base, workspace, cover, story stylesheets
+  pages/                  admin and interview pages
+  styles/                 base, workspace, cover, story, pages stylesheets
+server/                   Express backend: auth, SQLite storage, generation
+  llm/                    AI provider adapters
+  stt/                    streaming speech-to-text
+shared/api.ts             API types and limits shared by client and server
+scripts/                  setup and process launcher
 ```
 
 ## Notes
 
-- All data stays in your browser; nothing is uploaded anywhere.
+- Your book draft stays in your browser. When you use **Create with AI**, audio is transcribed on the BookStory server and your answers are sent to the configured AI provider. The server does not store audio, answers, or generated books.
 - Custom artwork is stored as a data URL alongside the book, which is why uploads are capped at 6 MB.
 - PDF pages are rasterised at 3× (2100 × 2700 px) and embedded as high-quality JPEG, so text stays crisp in any PDF viewer.
