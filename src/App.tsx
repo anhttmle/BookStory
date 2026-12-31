@@ -14,11 +14,16 @@ import {
   PALETTES,
   PALETTE_ORDER,
   SAMPLE_BOOK,
-  STORAGE_KEY,
   TYPEFACE_ORDER,
+  bookStorageKey,
   loadStoredBook,
   slugifyFilename,
 } from './data/book';
+import { AgendaPanel } from './components/AgendaPanel';
+import { api, ApiError, errorMessage } from './lib/api';
+import { titleFromMarkdown } from './lib/generated';
+import type { RegenerateRequest, SessionUser } from '../shared/api';
+import { isFreeMaterial, materialId, type MaterialKind, type Wallet } from '../shared/store';
 import { useFontsReady } from './hooks';
 import { applyGenerated, isUntouchedBook } from './lib/generated';
 import { paginateMarkdown } from './lib/markdown';
@@ -40,18 +45,26 @@ function downloadTextFile(filename: string, text: string) {
 }
 
 export default function App({
+  user,
+  wallet,
+  onLogout,
   generated = null,
   onGeneratedHandled,
 }: {
+  user: SessionUser;
+  wallet: Wallet;
+  onLogout: () => void;
   generated?: string | null;
   onGeneratedHandled?: () => void;
 }) {
-  const [book, setBook] = useState<Book>(() => loadStoredBook());
+  const storageKey = bookStorageKey(user.id);
+  const [book, setBook] = useState<Book>(() => loadStoredBook(user.id));
   const [pages, setPages] = useState<StoryPageData>([[]]);
   const [saveState, setSaveState] = useState<'saved' | 'saving'>('saved');
   const [previewTab, setPreviewTab] = useState<'cover' | 'inside'>('cover');
   const [previewPage, setPreviewPage] = useState(0);
   const [mobileTab, setMobileTab] = useState<MobileTab>('write');
+  const commentCount = (book.agendaComments?.length ?? 0) + (book.passageComments?.length ?? 0);
   const [readerOpen, setReaderOpen] = useState(false);
   const [exportProgress, setExportProgress] = useState<ExportProgress | null>(null);
   const [confirmConfig, setConfirmConfig] = useState<ConfirmConfig | null>(null);
@@ -73,7 +86,7 @@ export default function App({
     () => () => {
       if (!pendingSave.current) return;
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(pendingSave.current));
+        localStorage.setItem(storageKey, JSON.stringify(pendingSave.current));
       } catch {
         // Storage is full; nothing more can be done while leaving.
       }
@@ -92,7 +105,7 @@ export default function App({
     const timer = window.setTimeout(() => {
       pendingSave.current = null;
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(book));
+        localStorage.setItem(storageKey, JSON.stringify(book));
         setSaveState('saved');
       } catch {
         setSaveState('saved');
@@ -100,7 +113,7 @@ export default function App({
       }
     }, 450);
     return () => window.clearTimeout(timer);
-  }, [book, notify]);
+  }, [book, notify, storageKey]);
 
   /* Open a book generated from interview answers. */
   useEffect(() => {
@@ -210,12 +223,15 @@ export default function App({
     [notify],
   );
 
+  const owns = useCallback((kind: MaterialKind, id: string) => isFreeMaterial(materialId(kind, id)) || wallet.owned.includes(materialId(kind, id)), [wallet]);
+
   const shuffleStyle = useCallback(() => {
     setBook((previous) => {
-      const palettes = PALETTE_ORDER.filter((id) => id !== previous.palette);
-      const typefaces = TYPEFACE_ORDER.filter((id) => id !== previous.typeface);
+      const palettes = PALETTE_ORDER.filter((id) => id !== previous.palette && owns('palette', id));
+      const typefaces = TYPEFACE_ORDER.filter((id) => id !== previous.typeface && owns('typeface', id));
       const currentArtId = previous.artwork.kind === 'preset' ? previous.artwork.id : null;
-      const arts = ART_PRESETS.filter((art) => art.id !== currentArtId);
+      const arts = ART_PRESETS.filter((art) => art.id !== currentArtId && owns('artwork', art.id));
+      if (!palettes.length || !typefaces.length || !arts.length) return previous;
       const palette = palettes[Math.floor(Math.random() * palettes.length)];
       const typeface = typefaces[Math.floor(Math.random() * typefaces.length)];
       const artwork = arts[Math.floor(Math.random() * arts.length)];
@@ -227,7 +243,7 @@ export default function App({
       };
     });
     notify('Fresh look — palette, typeface, and artwork shuffled.');
-  }, [notify]);
+  }, [notify, owns]);
 
   const requestNewBook = useCallback(() => {
     setConfirmConfig({
@@ -352,6 +368,41 @@ export default function App({
 
   const readBook = useCallback(() => setReaderOpen(true), []);
 
+  const [regenerating, setRegenerating] = useState(false);
+  const regenerate = useCallback(
+    async (section: number | null) => {
+      setRegenerating(true);
+      try {
+        const body: RegenerateRequest = {
+          markdown: book.markdown,
+          section,
+          agendaComments: (book.agendaComments ?? []).map(({ title, text }) => ({ title, text })),
+          passageComments: (book.passageComments ?? []).map(({ quote, text }) => ({ quote, text })),
+        };
+        const result = await api<{ markdown: string }>('/regenerate', { method: 'POST', body });
+        // Comments describe the text that was just revised, so they are cleared with it.
+        setBook((previous) => ({
+          ...previous,
+          markdown: result.markdown,
+          title: section === null ? titleFromMarkdown(result.markdown) : previous.title,
+          agendaComments: [],
+          passageComments: [],
+        }));
+        setPreviewTab('inside');
+        setMobileTab('preview');
+        notify(section === null ? 'Your book was regenerated from your comments.' : 'The section was regenerated from your comments.');
+        return true;
+      } catch (error) {
+        if (error instanceof ApiError && error.status === 401) onLogout();
+        notify(errorMessage(error));
+        return false;
+      } finally {
+        setRegenerating(false);
+      }
+    },
+    [book, notify, onLogout],
+  );
+
   return (
     <div className="app" data-mobile-tab={mobileTab}>
       <TopBar
@@ -363,15 +414,35 @@ export default function App({
         onDownloadMarkdown={downloadMarkdown}
         onPreviewBook={readBook}
         onExport={() => void startExport()}
+        userName={user.name}
+        credits={wallet.credits}
+        onLogout={onLogout}
       />
 
       <main className="workspace">
-        <EditorPanel
-          markdown={book.markdown}
-          onChange={(markdown) => updateBook({ markdown })}
-          onImportFile={importMarkdownFile}
-          onNotify={notify}
-        />
+        <div className="write-column">
+          <AgendaPanel
+            markdown={book.markdown}
+            agendaComments={book.agendaComments ?? []}
+            passageComments={book.passageComments ?? []}
+            regenerating={regenerating}
+            commentCount={commentCount}
+            onAgendaComments={(agendaComments) => updateBook({ agendaComments })}
+            onPassageComments={(passageComments) => updateBook({ passageComments })}
+            onRegenerate={regenerate}
+            onJump={(title) => {
+              setPreviewTab('inside');
+              setMobileTab('preview');
+              notify(`Look for “${title}” in the preview.`);
+            }}
+          />
+          <EditorPanel
+            markdown={book.markdown}
+            onChange={(markdown) => updateBook({ markdown })}
+            onImportFile={importMarkdownFile}
+            onNotify={notify}
+          />
+        </div>
 
         <PreviewStage
           book={book}
@@ -381,10 +452,15 @@ export default function App({
           onTabChange={setPreviewTab}
           pageIndex={previewPage}
           onPageChange={setPreviewPage}
+          onComment={(quote, text) => {
+            updateBook({ passageComments: [...(book.passageComments ?? []), { id: crypto.randomUUID(), quote, text }] });
+            notify('Comment added to the agenda.');
+          }}
         />
 
         <CoverStudio
           book={book}
+          owns={owns}
           onUpdate={updateBook}
           onUploadArtwork={uploadArtwork}
           onShuffle={shuffleStyle}

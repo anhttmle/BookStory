@@ -1,5 +1,6 @@
 import { useMemo, useRef } from 'react';
-import { Check, ImagePlus, Shuffle, Upload } from 'lucide-react';
+import { Check, ImagePlus, Lock, Shuffle, Upload } from 'lucide-react';
+import { href } from '../lib/router';
 import {
   ART_PRESETS,
   PALETTES,
@@ -11,12 +12,14 @@ import type { Book, PaletteId, PresetArtId, TypefaceId } from '../types';
 
 export function CoverStudio({
   book,
+  owns,
   onUpdate,
   onUploadArtwork,
   onShuffle,
   pageCount,
 }: {
   book: Book;
+  owns: (kind: 'artwork' | 'palette' | 'typeface', id: string) => boolean;
   onUpdate: (patch: Partial<Book>) => void;
   onUploadArtwork: (file: File) => void;
   onShuffle: () => void;
@@ -113,20 +116,27 @@ export function CoverStudio({
         <section className="studio-section" aria-labelledby="studio-art">
           <div className="studio-section__head">
             <h2 id="studio-art">Artwork</h2>
-            <span>Pick a plate or use your own</span>
+            <a href={href('store')}>Store</a>
           </div>
 
           <div className="art-grid">
             {ART_PRESETS.map((preset) => {
               const selected = book.artwork.kind === 'preset' && book.artwork.id === preset.id;
+              const locked = !owns('artwork', preset.id);
               return (
                 <button
                   key={preset.id}
                   type="button"
-                  className={`art-tile${selected ? ' is-selected' : ''}`}
+                  className={`art-tile${selected ? ' is-selected' : ''}${locked ? ' is-locked' : ''}`}
                   aria-pressed={selected}
-                  onClick={() => onUpdate({ artwork: { kind: 'preset', id: preset.id } })}
+                  title={locked ? 'Buy this artwork in the store' : undefined}
+                  onClick={() => (locked ? (window.location.hash = href('store')) : onUpdate({ artwork: { kind: 'preset', id: preset.id } }))}
                 >
+                  {locked && (
+                    <span className="tile-lock" aria-label="Locked">
+                      <Lock size={11} />
+                    </span>
+                  )}
                   <span className="art-tile__thumb" style={{ background: preset.swatchBg }}>
                     <img src={artUrls[preset.id]} alt="" draggable={false} />
                   </span>
@@ -194,17 +204,23 @@ export function CoverStudio({
             {PALETTE_ORDER.map((id) => {
               const item = PALETTES[id];
               const selected = book.palette === id;
+              const locked = !owns('palette', id);
               return (
                 <button
                   key={id}
                   type="button"
                   role="radio"
                   aria-checked={selected}
-                  aria-label={item.name}
-                  title={item.name}
-                  className={`palette-swatch${selected ? ' is-selected' : ''}`}
-                  onClick={() => onUpdate({ palette: id as PaletteId })}
+                  aria-label={locked ? `${item.name} (locked)` : item.name}
+                  title={locked ? 'Buy this palette in the store' : item.name}
+                  className={`palette-swatch${selected ? ' is-selected' : ''}${locked ? ' is-locked' : ''}`}
+                  onClick={() => (locked ? (window.location.hash = href('store')) : onUpdate({ palette: id as PaletteId }))}
                 >
+                  {locked && (
+                    <span className="tile-lock" aria-label="Locked">
+                      <Lock size={11} />
+                    </span>
+                  )}
                   <span
                     className="palette-swatch__chip"
                     style={{ background: `linear-gradient(135deg, ${item.accent} 0 52%, ${item.deep} 52% 100%)` }}
@@ -225,15 +241,23 @@ export function CoverStudio({
             {TYPEFACE_ORDER.map((id) => {
               const face = TYPEFACES[id];
               const selected = book.typeface === id;
+              const locked = !owns('typeface', id);
               return (
                 <button
                   key={id}
                   type="button"
                   role="radio"
                   aria-checked={selected}
-                  className={`typeface-tile${selected ? ' is-selected' : ''}`}
-                  onClick={() => onUpdate({ typeface: id as TypefaceId })}
+                  aria-label={locked ? `${face.name} (locked)` : face.name}
+                  title={locked ? 'Buy this typeface in the store' : undefined}
+                  className={`typeface-tile${selected ? ' is-selected' : ''}${locked ? ' is-locked' : ''}`}
+                  onClick={() => (locked ? (window.location.hash = href('store')) : onUpdate({ typeface: id as TypefaceId }))}
                 >
+                  {locked && (
+                    <span className="tile-lock" aria-label="Locked">
+                      <Lock size={11} />
+                    </span>
+                  )}
                   <span
                     className="typeface-tile__specimen"
                     style={{ fontFamily: face.family, fontWeight: face.weight }}

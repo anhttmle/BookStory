@@ -8,6 +8,7 @@ import { openStore } from './db';
 import { cleanMarkdown, LlmError } from './llm';
 import type { GenerateRequest, LlmProvider } from './llm/types';
 import { toSentenceCase } from './stt';
+import { replaceSection, splitSections } from '../shared/sections';
 
 let calls: GenerateRequest[] = [];
 let reply: () => string = () => '```markdown\n# Test Book\n\nOnce upon a time.\n```';
@@ -204,7 +205,58 @@ test('speech socket requires login and streams results', async () => {
   assert.equal(final, 'Xin chào');
 });
 
+test('the store grants starting credits and sells materials once', async () => {
+  const anon = client();
+  assert.equal((await anon.call('GET', '/api/store')).status, 401);
+  const u = await userClient();
+  const initial = (await u.call('GET', '/api/store')).data;
+  assert.equal(initial.credits, 60);
+  assert.deepEqual(initial.owned, []);
+
+  assert.equal((await u.call('POST', '/api/store/purchase', { materialId: 'artwork:owl' })).status, 409);
+  assert.equal((await u.call('POST', '/api/store/purchase', { materialId: 'nope' })).status, 404);
+  const bought = await u.call('POST', '/api/store/purchase', { materialId: 'artwork:harbor' });
+  assert.equal(bought.status, 200);
+  assert.equal(bought.data.credits, 30);
+  assert.deepEqual(bought.data.owned, ['artwork:harbor']);
+  assert.equal((await u.call('POST', '/api/store/purchase', { materialId: 'artwork:harbor' })).status, 409);
+  assert.equal((await u.call('POST', '/api/store/purchase', { materialId: 'artwork:lantern' })).data.credits, 0);
+  assert.equal((await u.call('POST', '/api/store/purchase', { materialId: 'palette:ink' })).status, 402);
+
+  const topped = await u.call('POST', '/api/store/credits', { packId: 'starter' });
+  assert.equal(topped.data.credits, 50);
+  assert.equal((await u.call('POST', '/api/store/purchase', { materialId: 'palette:ink' })).data.credits, 35);
+  // Another account does not share the purchase.
+  assert.deepEqual((await (await userClient()).call('GET', '/api/store')).data.owned, []);
+});
+
+test('regeneration sends comments to the model and can target one section', async () => {
+  const u = await userClient();
+  const markdown = '# Book\n\nIntro.\n\n## One\n\nFirst chapter.\n\n## Two\n\nSecond chapter.\n';
+  const notes = { agendaComments: [{ title: 'One', text: 'Make it funnier' }], passageComments: [{ quote: 'First chapter.', text: 'Too short' }] };
+  assert.equal((await u.call('POST', '/api/regenerate', { markdown, section: null, agendaComments: [], passageComments: [] })).status, 400);
+  assert.equal((await client().call('POST', '/api/regenerate', { markdown, section: null, ...notes })).status, 401);
+
+  reply = () => '# Book\n\nRevised.';
+  const whole = await u.call('POST', '/api/regenerate', { markdown, section: null, ...notes });
+  assert.equal(whole.status, 200);
+  assert.equal(whole.data.markdown, '# Book\n\nRevised.\n');
+  assert.match(calls[0].prompt, /Make it funnier/);
+  assert.match(calls[0].prompt, /Too short/);
+  assert.match(calls[0].system, /revising a book/);
+
+  reply = () => '## One\n\nA funnier chapter.';
+  const part = await u.call('POST', '/api/regenerate', { markdown, section: 1, ...notes });
+  assert.equal(part.data.markdown, '# Book\n\nIntro.\n\n## One\n\nA funnier chapter.\n\n## Two\n\nSecond chapter.\n');
+  assert.ok(!calls[1].prompt.includes('Second chapter.'));
+  assert.equal((await u.call('POST', '/api/regenerate', { markdown, section: 9, ...notes })).status, 400);
+});
+
 test('text cleanup helpers', () => {
   assert.equal(toSentenceCase('ĐÂY LÀ  TIẾNG VIỆT'), 'Đây là tiếng việt');
   assert.equal(cleanMarkdown('  # A '), '# A\n');
+  const md = '# T\n\n```\n# not a heading\n```\n\n## **Bold** part\n\ntext\n';
+  const sections = splitSections(md);
+  assert.deepEqual(sections.map((s) => s.title), ['T', 'Bold part']);
+  assert.equal(replaceSection(md, sections[1], '## New\n\nbody'), '# T\n\n```\n# not a heading\n```\n\n## New\n\nbody\n');
 });

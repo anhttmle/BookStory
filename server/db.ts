@@ -4,6 +4,7 @@ import Database from 'better-sqlite3';
 import type { LlmSettings, Question, QuestionInput, SystemPrompt, SystemPromptInput } from '../shared/api';
 import { LIMITS } from '../shared/api';
 import { HttpError } from './errors';
+import { STARTING_CREDITS, type Material, type Wallet } from '../shared/store';
 
 const STARTER_QUESTIONS: QuestionInput[] = [
   { text: 'Ai là nhân vật chính trong câu chuyện của bạn?', hint: 'Tên, tuổi, tính cách và điều khiến họ đặc biệt.', required: true },
@@ -52,6 +53,13 @@ CREATE TABLE IF NOT EXISTS prompts (
 );
 CREATE UNIQUE INDEX IF NOT EXISTS one_active_prompt ON prompts(active) WHERE active = 1;
 CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS purchases (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  material_id TEXT NOT NULL,
+  price INTEGER NOT NULL,
+  created_at INTEGER NOT NULL,
+  PRIMARY KEY (user_id, material_id)
+);
 `;
 
 export interface UserRow {
@@ -77,6 +85,11 @@ export function openStore(path: string) {
   db.pragma('journal_mode = WAL');
   db.pragma('foreign_keys = ON');
   db.exec(SCHEMA);
+  // Databases created before the store lack the credits column.
+  const userColumns = db.prepare('PRAGMA table_info(users)').all() as { name: string }[];
+  if (!userColumns.some((c) => c.name === 'credits')) {
+    db.exec(`ALTER TABLE users ADD COLUMN credits INTEGER NOT NULL DEFAULT ${STARTING_CREDITS}`);
+  }
 
   const getSetting = (key: string) =>
     (db.prepare('SELECT value FROM settings WHERE key = ?').get(key) as { value: string } | undefined)?.value;
@@ -93,8 +106,8 @@ export function openStore(path: string) {
       db.prepare('SELECT id, email, password_hash FROM users WHERE email = ?').get(email) as UserRow | undefined,
     createUser(email: string, hash: string): number {
       const result = db
-        .prepare('INSERT OR IGNORE INTO users (email, password_hash, created_at) VALUES (?, ?, ?)')
-        .run(email, hash, Date.now());
+        .prepare('INSERT OR IGNORE INTO users (email, password_hash, created_at, credits) VALUES (?, ?, ?, ?)')
+        .run(email, hash, Date.now(), STARTING_CREDITS);
       if (!result.changes) throw new HttpError(409, 'An account with this email already exists.');
       return Number(result.lastInsertRowid);
     },
@@ -181,6 +194,29 @@ export function openStore(path: string) {
     deletePrompt(id: number) {
       if (store.getPrompt(id).active) throw new HttpError(409, 'Activate another prompt before deleting this one.');
       db.prepare('DELETE FROM prompts WHERE id = ?').run(id);
+    },
+
+    wallet(userId: number): Wallet {
+      const row = db.prepare('SELECT credits FROM users WHERE id = ?').get(userId) as { credits: number } | undefined;
+      if (!row) throw new HttpError(401, 'Please log in to continue.');
+      const owned = (db.prepare('SELECT material_id FROM purchases WHERE user_id = ? ORDER BY created_at').all(userId) as { material_id: string }[]).map(
+        (r) => r.material_id,
+      );
+      return { credits: row.credits, owned };
+    },
+    addCredits(userId: number, credits: number): Wallet {
+      db.prepare('UPDATE users SET credits = credits + ? WHERE id = ?').run(credits, userId);
+      return store.wallet(userId);
+    },
+    buyMaterial(userId: number, material: Material): Wallet {
+      db.transaction(() => {
+        const wallet = store.wallet(userId);
+        if (material.price === 0 || wallet.owned.includes(material.id)) throw new HttpError(409, 'You already own this material.');
+        if (wallet.credits < material.price) throw new HttpError(402, 'You do not have enough credits for this material.');
+        db.prepare('UPDATE users SET credits = credits - ? WHERE id = ?').run(material.price, userId);
+        db.prepare('INSERT INTO purchases (user_id, material_id, price, created_at) VALUES (?, ?, ?, ?)').run(userId, material.id, material.price, Date.now());
+      })();
+      return store.wallet(userId);
     },
 
     getLlm(): LlmSettings | undefined {

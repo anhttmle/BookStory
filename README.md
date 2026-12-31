@@ -18,7 +18,19 @@ make test        # backend tests
 
 `npm run dev` starts only the editor. The AI and admin features need the backend, which the `make` targets start for you.
 
+Sign in or create an account to use BookStory. Each account keeps its own draft in the browser. The admin area at `#/admin` has a separate login.
+
 The app opens with a sample book pre-loaded so you can see every feature immediately.
+
+## Review and regenerate
+
+- **Agenda** lists the headings in your manuscript. Add comments to any entry.
+- Select text on a story page in the preview to comment on that passage.
+- **Regenerate** rewrites the whole book, or one section, and sends your comments to the AI. Comments are cleared after a successful regeneration.
+
+## Cover store
+
+Open the **Store** from the top bar. New accounts start with 60 credits and can buy extra artwork, palettes, and typefaces. Credit packs use a demo checkout that adds credits without a real payment. Purchases are stored per account in the database.
 
 ## Create a book with AI
 
@@ -31,7 +43,7 @@ The app opens with a sample book pre-loaded so you can see every feature immedia
 
 Gemini is the default. OpenAI, Anthropic Claude, and any OpenAI-compatible API (OpenRouter, Groq, Ollama, and others) become selectable once their variables are set in `.env`. See `.env.example` for the full list. Keys are only read by the backend; restart it after editing `.env`.
 
-Accounts, questions, prompts, and settings are stored in `data/bookstory.db`. Each user can generate 10 books per hour by default (`GENERATE_LIMIT_PER_HOUR`).
+Accounts, purchases, questions, prompts, and settings are stored in `data/bookstory.db`. Each user can generate 10 books per hour by default (`GENERATE_LIMIT_PER_HOUR`).
 
 ### Voice input
 

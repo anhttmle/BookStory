@@ -5,7 +5,9 @@ import { createAuth, hashPassword, parseEmail, parsePassword, verifyPassword } f
 import type { Config } from './config';
 import type { Store } from './db';
 import { HttpError, idParam, text } from './errors';
-import { buildUserPrompt, cleanMarkdown, LlmError, type LlmProvider } from './llm';
+import { buildRevisionPrompt, buildUserPrompt, cleanMarkdown, LlmError, REVISION_PROMPT, type LlmProvider } from './llm';
+import { replaceSection, splitSections } from '../shared/sections';
+import { CREDIT_PACKS, MATERIALS } from '../shared/store';
 import { createLimiter } from './rateLimit';
 import type { SttEngine } from './stt';
 import { attachStt } from './stt/socket';
@@ -207,6 +209,76 @@ export function createApp({ config, store, providers, stt }: { config: Config; s
     } finally {
       generating.delete(user.id);
     }
+  });
+
+  app.post('/api/regenerate', async (req, res) => {
+    const user = auth.require(req, 'user');
+    const b = body(req);
+    const markdown = text(b.markdown, 'The book', LIMITS.markdownMax);
+    const comments = <T>(value: unknown, parse: (item: Record<string, unknown>) => T): T[] => {
+      if (value === undefined) return [];
+      if (!Array.isArray(value) || value.length > LIMITS.commentsMax) throw new HttpError(400, 'Comments are invalid.');
+      return value.map((item) => parse(item && typeof item === 'object' ? item : {}));
+    };
+    const agendaComments = comments(b.agendaComments, (c) => ({ title: text(c.title, 'Agenda entry', 300), text: text(c.text, 'Each comment', LIMITS.commentMax) }));
+    const passageComments = comments(b.passageComments, (c) => ({ quote: text(c.quote, 'Quoted passage', LIMITS.quoteMax), text: text(c.text, 'Each comment', LIMITS.commentMax) }));
+    if (!agendaComments.length && !passageComments.length) throw new HttpError(400, 'Add at least one comment before regenerating.');
+
+    const sections = splitSections(markdown);
+    let target: string | null = null;
+    if (b.section !== null && b.section !== undefined) {
+      if (typeof b.section !== 'number' || !sections[b.section]) throw new HttpError(400, 'That section no longer exists. Reload and try again.');
+      target = sections[b.section].title;
+    }
+    const source = target === null ? markdown : markdown.slice(sections[b.section as number].start, sections[b.section as number].end);
+
+    const llm = readyProvider();
+    if (!llm) throw new HttpError(503, 'Book generation is not configured yet. Please contact the administrator.');
+    if (generating.has(user.id)) throw new HttpError(409, 'A book is already being generated for your account.');
+    generations.take(user.id);
+    generating.add(user.id);
+
+    const timeout = AbortSignal.timeout(config.generateTimeoutMs);
+    const disconnected = new AbortController();
+    res.on('close', () => disconnected.abort());
+    try {
+      const output = await llm.provider.generate({
+        model: llm.model,
+        system: REVISION_PROMPT,
+        prompt: buildRevisionPrompt(source, { agendaComments, passageComments }, target),
+        signal: AbortSignal.any([timeout, disconnected.signal]),
+      });
+      const revised = cleanMarkdown(output);
+      if (!revised) throw new LlmError('The AI service returned an empty result. Please try again.');
+      const result = target === null ? revised : replaceSection(markdown, sections[b.section as number], revised);
+      res.json({ markdown: result.endsWith('\n') ? result : `${result}\n` });
+    } catch (error) {
+      if (disconnected.signal.aborted) return;
+      if (timeout.aborted) throw new HttpError(504, 'Regenerating took too long. Please try again.');
+      console.error(`[llm] ${llm.provider.id}:`, error instanceof LlmError ? error.detail : error);
+      throw new HttpError(502, error instanceof LlmError ? error.message : 'Could not reach the AI service. Please try again.');
+    } finally {
+      generating.delete(user.id);
+    }
+  });
+
+  /* Cover materials store */
+  app.get('/api/store', (req, res) => {
+    const user = auth.require(req, 'user');
+    res.json({ ...store.wallet(Number(user.id)), materials: MATERIALS, packs: CREDIT_PACKS });
+  });
+  app.post('/api/store/purchase', (req, res) => {
+    const user = auth.require(req, 'user');
+    const material = MATERIALS.find((m) => m.id === body(req).materialId);
+    if (!material) throw new HttpError(404, 'That material is not in the store.');
+    res.json(store.buyMaterial(Number(user.id), material));
+  });
+  // Demo checkout: credits are granted without a real payment.
+  app.post('/api/store/credits', (req, res) => {
+    const user = auth.require(req, 'user');
+    const pack = CREDIT_PACKS.find((p) => p.id === body(req).packId);
+    if (!pack) throw new HttpError(404, 'Unknown credit pack.');
+    res.json(store.addCredits(Number(user.id), pack.credits));
   });
 
   app.use('/api', () => {

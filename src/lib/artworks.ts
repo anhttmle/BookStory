@@ -105,6 +105,69 @@ export function botanicaArt(p: Palette): string {
   `);
 }
 
+/** A lighthouse beam sweeping over quiet water. */
+export function harborArt(p: Palette): string {
+  return svgToDataUrl(`
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 580">
+      <circle cx="350" cy="300" r="250" fill="${p.tint}" opacity=".85"/>
+      <circle cx="520" cy="150" r="54" fill="${p.bg}" stroke="${p.ink}" stroke-opacity=".25" stroke-width="1.4"/>
+      <path d="M300 470 L 322 196 L 378 196 L 400 470 Z" fill="${p.bg}" stroke="${p.ink}" stroke-width="2.2"/>
+      <path d="M312 330 L 388 330 L 392 372 L 308 372 Z" fill="${p.accent}"/>
+      <path d="M318 240 L 382 240 L 385 276 L 315 276 Z" fill="${p.deep}" opacity=".75"/>
+      <rect x="314" y="160" width="72" height="38" rx="4" fill="${p.ink}"/>
+      <path d="M350 150 L 392 160 L 308 160 Z" fill="${p.accent}"/>
+      <circle cx="350" cy="179" r="9" fill="${p.bg}"/>
+      <path d="M359 172 L 640 96 L 640 250 Z" fill="${p.accent}" opacity=".22"/>
+      <path d="M341 172 L 60 96 L 60 250 Z" fill="${p.accent}" opacity=".22"/>
+      <path d="M0 470 C 120 452 220 486 350 470 C 480 454 590 486 700 468 L 700 580 L 0 580 Z" fill="${p.deep}"/>
+      <g stroke="${p.bg}" stroke-opacity=".45" stroke-width="2" stroke-linecap="round">
+        <path d="M70 506 h 70"/><path d="M180 530 h 50"/><path d="M470 512 h 80"/><path d="M560 540 h 60"/><path d="M300 548 h 60"/>
+      </g>
+      <path d="M0 470 C 120 452 220 486 350 470 C 480 454 590 486 700 468" fill="none" stroke="${p.ink}" stroke-width="2"/>
+    </svg>
+  `);
+}
+
+/** Paper lanterns rising into the evening sky. */
+export function lanternArt(p: Palette): string {
+  const lantern = (x: number, y: number, s: number, fill: string) =>
+    `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-8 -34 h 16"/><ellipse cx="0" cy="0" rx="30" ry="38" fill="${fill}"/><path d="M-26 -14 Q 0 -6 26 -14 M-30 0 H 30 M-26 14 Q 0 6 26 14" stroke="${p.bg}" stroke-opacity=".55" stroke-width="2" fill="none"/><path d="M-7 38 h 14 v 8 h -14 Z" fill="${p.ink}"/><path d="M0 46 v 22" stroke="${p.ink}" stroke-width="1.6"/></g>`;
+  return svgToDataUrl(`
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 580">
+      <rect x="0" y="0" width="700" height="580" fill="${p.tint}" opacity=".6"/>
+      <circle cx="350" cy="470" r="210" fill="${p.accent}" opacity=".14"/>
+      ${lantern(350, 250, 1.6, p.accent)}
+      ${lantern(190, 170, 1, p.deep)}
+      ${lantern(520, 140, 0.9, p.deep)}
+      ${lantern(120, 360, 0.7, p.accent)}
+      ${lantern(590, 330, 0.75, p.accent)}
+      ${lantern(270, 90, 0.55, p.ink)}
+      ${lantern(450, 70, 0.5, p.ink)}
+      <g fill="${p.ink}" opacity=".35">
+        <circle cx="80" cy="80" r="2"/><circle cx="640" cy="60" r="2"/><circle cx="610" cy="220" r="1.6"/><circle cx="60" cy="250" r="1.6"/><circle cx="400" cy="150" r="1.4"/>
+      </g>
+      <path d="M0 520 C 160 490 300 540 440 512 C 540 492 620 520 700 506 L 700 580 L 0 580 Z" fill="${p.ink}"/>
+    </svg>
+  `);
+}
+
+/** Rows of fruit trees under a low sun. */
+export function orchardArt(p: Palette): string {
+  const tree = (x: number, y: number, s: number) =>
+    `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-4" y="0" width="8" height="34" fill="${p.ink}"/><circle cx="0" cy="-14" r="30" fill="${p.deep}"/><circle cx="-16" cy="-4" r="18" fill="${p.deep}"/><circle cx="17" cy="-6" r="19" fill="${p.deep}"/><g fill="${p.accent}"><circle cx="-10" cy="-20" r="3.4"/><circle cx="9" cy="-8" r="3.4"/><circle cx="2" cy="-30" r="3"/></g></g>`;
+  return svgToDataUrl(`
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 580">
+      <circle cx="350" cy="330" r="120" fill="${p.accent}"/>
+      <circle cx="350" cy="330" r="150" fill="none" stroke="${p.accent}" stroke-opacity=".3" stroke-width="1.4"/>
+      <path d="M0 360 C 160 320 300 372 460 344 C 560 326 640 350 700 338 L 700 580 L 0 580 Z" fill="${p.tint}"/>
+      ${tree(110, 372, 1.1)}${tree(250, 366, 1)}${tree(450, 368, 1.05)}${tree(590, 362, 1.1)}
+      <path d="M0 430 C 180 400 340 446 520 418 C 600 406 660 420 700 414 L 700 580 L 0 580 Z" fill="${p.deep}" opacity=".35"/>
+      ${tree(60, 470, 1.6)}${tree(220, 478, 1.5)}${tree(380, 472, 1.55)}${tree(540, 480, 1.5)}${tree(670, 470, 1.6)}
+      <path d="M0 540 L 700 540 L 700 580 L 0 580 Z" fill="${p.ink}"/>
+    </svg>
+  `);
+}
+
 /** Layered ridgelines under a high sun. */
 export function atlasArt(p: Palette): string {
   return svgToDataUrl(`

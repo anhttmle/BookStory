@@ -1,4 +1,6 @@
-import { BookMarked, ChevronLeft, ChevronRight, FileText } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { BookMarked, ChevronLeft, ChevronRight, FileText, MessageSquarePlus, X } from 'lucide-react';
+import { LIMITS } from '../../shared/api';
 import type { Book, StoryPageData } from '../types';
 import { PageScaler } from './PageScaler';
 import { buildPageDescriptors, renderPage, totalPages } from './Pages';
@@ -11,6 +13,7 @@ export function PreviewStage({
   onTabChange,
   pageIndex,
   onPageChange,
+  onComment,
 }: {
   book: Book;
   pages: StoryPageData;
@@ -19,7 +22,63 @@ export function PreviewStage({
   onTabChange: (tab: 'cover' | 'inside') => void;
   pageIndex: number;
   onPageChange: (index: number) => void;
+  onComment: (quote: string, text: string) => void;
 }) {
+  const viewport = useRef<HTMLDivElement>(null);
+  const [quote, setQuote] = useState('');
+  const [note, setNote] = useState('');
+
+  const form = useRef<HTMLFormElement>(null);
+  const close = () => {
+    setQuote('');
+    setNote('');
+  };
+
+  // Offer a comment once the reader finishes selecting text on a story page.
+  // The box stays open until the comment is added, cancelled, or a new selection starts,
+  // so clicking into it does not dismiss it.
+  useEffect(() => {
+    let dragging = false;
+    const readSelection = () => {
+      const selection = window.getSelection();
+      const text = selection?.toString().replace(/\s+/g, ' ').trim() ?? '';
+      const node = selection?.anchorNode;
+      const element = node instanceof Element ? node : node?.parentElement;
+      const inside = !!node && !!viewport.current?.contains(node) && !!element?.closest('.story-body');
+      if (inside && text.length >= 3) {
+        setQuote(text.slice(0, LIMITS.quoteMax));
+        setNote('');
+      }
+    };
+    const down = (e: PointerEvent) => {
+      const target = e.target as Node;
+      if (form.current?.contains(target)) return;
+      dragging = !!viewport.current?.contains(target);
+      // A click anywhere else dismisses the box.
+      setQuote('');
+      setNote('');
+    };
+    const up = () => {
+      if (!dragging) return;
+      dragging = false;
+      // Let the browser finish updating the selection first.
+      window.setTimeout(readSelection, 0);
+    };
+    const key = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setQuote('');
+        setNote('');
+      } else if (e.shiftKey) window.setTimeout(readSelection, 0);
+    };
+    document.addEventListener('pointerdown', down);
+    document.addEventListener('pointerup', up);
+    document.addEventListener('keyup', key);
+    return () => {
+      document.removeEventListener('pointerdown', down);
+      document.removeEventListener('pointerup', up);
+      document.removeEventListener('keyup', key);
+    };
+  }, []);
   const descriptors = buildPageDescriptors(pages);
   const count = totalPages(pages);
   const safeIndex = Math.min(Math.max(pageIndex, 0), count - 1);
@@ -71,12 +130,38 @@ export function PreviewStage({
         </span>
       </div>
 
-      <div className="preview-viewport">
+      <div className="preview-viewport" ref={viewport}>
         <PageScaler bookEdges>
           <div className="page-swap" key={activeIndex}>
             {renderPage(descriptor, book, fontsReady)}
           </div>
         </PageScaler>
+        {quote && tab === 'inside' && (
+          <form
+            ref={form}
+            className="selection-comment"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!note.trim()) return;
+              onComment(quote, note.trim());
+              window.getSelection()?.removeAllRanges();
+              close();
+            }}
+          >
+            <div className="selection-comment__quote">
+              <q>{quote.length > 90 ? `${quote.slice(0, 90)}…` : quote}</q>
+              <button type="button" className="icon-btn" aria-label="Cancel comment" onClick={close}>
+                <X size={14} />
+              </button>
+            </div>
+            <div>
+              <input value={note} maxLength={LIMITS.commentMax} placeholder="Comment on this passage…" aria-label="Comment on the selected passage" autoFocus onChange={(e) => setNote(e.target.value)} />
+              <button type="submit" className="btn btn--primary btn--small" disabled={!note.trim()}>
+                <MessageSquarePlus size={14} /> Add
+              </button>
+            </div>
+          </form>
+        )}
       </div>
 
       <div className="preview-foot">

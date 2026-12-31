@@ -11,7 +11,19 @@ export const LIMITS = {
   answerMax: 5000,
   answersTotalMax: 40000,
   recordingMaxSeconds: 300,
+  markdownMax: 120000,
+  commentMax: 1000,
+  commentsMax: 200,
+  quoteMax: 1000,
 } as const;
+
+export interface RegenerateRequest {
+  markdown: string;
+  /** Index into the book's sections, or null to rewrite the whole book. */
+  section: number | null;
+  agendaComments: { title: string; text: string }[];
+  passageComments: { quote: string; text: string }[];
+}
 
 export interface SessionUser {
   id: string;

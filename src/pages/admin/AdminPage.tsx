@@ -25,7 +25,7 @@ const TABS = [
 export default function AdminPage() {
   const session = useSession('/admin');
   return (
-    <PageShell label="Admin" user={session.user} onLogout={session.logout}>
+    <PageShell label="Admin" user={session.user} onLogout={session.logout} admin>
       {session.status === 'loading' ? (
         <Loading />
       ) : session.status === 'error' ? (

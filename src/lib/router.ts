@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 
-export type Route = 'editor' | 'interview' | 'admin';
+export type Route = 'editor' | 'interview' | 'admin' | 'store';
 
 const read = (): Route => {
   const path = window.location.hash.replace(/^#\/?/, '');
-  return path === 'interview' || path === 'admin' ? path : 'editor';
+  return path === 'interview' || path === 'admin' || path === 'store' ? path : 'editor';
 };
 
 export const href = (route: Route) => (route === 'editor' ? '#/' : `#/${route}`);

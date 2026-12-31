@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react';
-import { ArrowLeft, CircleAlert, LoaderCircle, LogOut } from 'lucide-react';
+import { ArrowLeft, CircleAlert, LoaderCircle, LogOut, ShoppingBag } from 'lucide-react';
 import { LIMITS, type SessionUser } from '../../shared/api';
 import { BrandMark } from '../components/TopBar';
 import { Toast } from '../components/Toast';
@@ -10,11 +10,13 @@ export function PageShell({
   label,
   user,
   onLogout,
+  admin = false,
   children,
 }: {
   label: string;
   user?: SessionUser | null;
   onLogout?: () => void;
+  admin?: boolean;
   children: ReactNode;
 }) {
   return (
@@ -29,10 +31,18 @@ export function PageShell({
         </a>
         <div className="shell__actions">
           {user && <span className="shell__user">{user.name}</span>}
-          <a className="btn btn--ghost" href={href('editor')} aria-label="Back to editor">
-            <ArrowLeft size={16} />
-            <span>Editor</span>
-          </a>
+          {user && (
+            <a className="btn btn--ghost" href={href('store')} aria-label="Store">
+              <ShoppingBag size={16} />
+              <span>Store</span>
+            </a>
+          )}
+          {(user || admin) && (
+            <a className="btn btn--ghost" href={href('editor')} aria-label="Back to editor">
+              <ArrowLeft size={16} />
+              <span>Editor</span>
+            </a>
+          )}
           {user && onLogout && (
             <button type="button" className="btn btn--ghost" onClick={onLogout} aria-label="Log out">
               <LogOut size={16} />
@@ -145,10 +155,10 @@ export function AuthForm({ role, onSuccess }: { role: 'user' | 'admin'; onSucces
   return (
     <form className="card card--narrow stack" onSubmit={submit}>
       <div>
-        <span className="eyebrow eyebrow--accent">{admin ? 'Administration' : 'Create with AI'}</span>
+        <span className="eyebrow eyebrow--accent">{admin ? 'Administration' : 'Your account'}</span>
         <h1 className="shell__title">{title}</h1>
         <p className="muted">
-          {admin ? 'Manage interview questions and book generation settings.' : 'Log in to answer a few questions and turn them into a book.'}
+          {admin ? 'Manage interview questions and book generation settings.' : 'Log in to write, design covers, and create books with AI.'}
         </p>
       </div>
       <Notice>{error}</Notice>

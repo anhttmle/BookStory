@@ -1,8 +1,21 @@
-export type PaletteId = 'vermilion' | 'evergreen' | 'cobalt' | 'mulberry' | 'ochre';
+export type PaletteId = 'vermilion' | 'evergreen' | 'cobalt' | 'mulberry' | 'ochre' | 'ink' | 'dusk';
 
-export type TypefaceId = 'modern' | 'classic' | 'soft';
+export type TypefaceId = 'modern' | 'classic' | 'soft' | 'literary';
 
-export type PresetArtId = 'owl' | 'solstice' | 'botanica' | 'atlas';
+export type PresetArtId = 'owl' | 'solstice' | 'botanica' | 'atlas' | 'harbor' | 'lantern' | 'orchard';
+
+export interface AgendaComment {
+  id: string;
+  /** Heading text the comment was written for, used to re-attach it after edits. */
+  title: string;
+  text: string;
+}
+
+export interface PassageComment {
+  id: string;
+  quote: string;
+  text: string;
+}
 
 export type Artwork =
   | { kind: 'preset'; id: PresetArtId }
@@ -47,6 +60,10 @@ export interface Book {
   palette: PaletteId;
   typeface: TypefaceId;
   artwork: Artwork;
+  /** Reviewer notes on agenda entries. Absent on drafts saved before this feature. */
+  agendaComments?: AgendaComment[];
+  /** Reviewer notes on quoted passages of the manuscript. */
+  passageComments?: PassageComment[];
 }
 
 export interface StoryBlock {

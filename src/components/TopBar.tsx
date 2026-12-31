@@ -7,6 +7,8 @@ import {
   FileDown,
   FilePlus2,
   LoaderCircle,
+  LogOut,
+  ShoppingBag,
   Sparkles,
   WandSparkles,
 } from 'lucide-react';
@@ -35,6 +37,9 @@ export function TopBar({
   onDownloadMarkdown,
   onPreviewBook,
   onExport,
+  userName,
+  credits,
+  onLogout,
 }: {
   projectTitle: string;
   saveState: 'saved' | 'saving';
@@ -44,6 +49,9 @@ export function TopBar({
   onDownloadMarkdown: () => void;
   onPreviewBook: () => void;
   onExport: () => void;
+  userName: string;
+  credits: number;
+  onLogout: () => void;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -140,6 +148,10 @@ export function TopBar({
           <WandSparkles size={16} />
           <span>Create with AI</span>
         </a>
+        <a className="btn btn--ghost credits-btn" href={href('store')} aria-label={`Store, ${credits} credits`} title={`Signed in as ${userName}`}>
+          <ShoppingBag size={16} />
+          <span>{credits}</span>
+        </a>
         <button type="button" className="btn btn--ghost" onClick={onPreviewBook} aria-label="Read book">
           <BookOpen size={16} />
           <span>Read book</span>
@@ -153,6 +165,9 @@ export function TopBar({
         >
           {exporting ? <LoaderCircle size={16} className="spin" /> : <Download size={16} />}
           <span>{exporting ? 'Binding…' : 'Export PDF'}</span>
+        </button>
+        <button type="button" className="btn btn--ghost" onClick={onLogout} aria-label="Log out" title="Log out">
+          <LogOut size={16} />
         </button>
       </div>
     </header>

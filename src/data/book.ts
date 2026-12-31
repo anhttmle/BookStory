@@ -1,5 +1,5 @@
 import type { Book, Palette, PaletteId, PresetArtId, Typeface, TypefaceId } from '../types';
-import { atlasArt, botanicaArt, solsticeArt } from '../lib/artworks';
+import { atlasArt, botanicaArt, harborArt, lanternArt, orchardArt, solsticeArt } from '../lib/artworks';
 import owlUrl from '../assets/owl.webp';
 
 export const STORAGE_KEY = 'bookstory.book.v1';
@@ -60,9 +60,31 @@ export const PALETTES: Record<PaletteId, Palette> = {
     rule: '#eee3d0',
     tint: '#f9f0e1',
   },
+  ink: {
+    id: 'ink',
+    name: 'Ink',
+    accent: '#b8860b',
+    deep: '#4a4a4a',
+    bg: '#fbfbf9',
+    ink: '#141414',
+    muted: '#6b6b66',
+    rule: '#e3e3de',
+    tint: '#f1f0ea',
+  },
+  dusk: {
+    id: 'dusk',
+    name: 'Dusk',
+    accent: '#b5476b',
+    deep: '#5b4a7a',
+    bg: '#fcfafd',
+    ink: '#221a2e',
+    muted: '#756a82',
+    rule: '#e8e0ee',
+    tint: '#f3edf6',
+  },
 };
 
-export const PALETTE_ORDER: PaletteId[] = ['vermilion', 'evergreen', 'cobalt', 'mulberry', 'ochre'];
+export const PALETTE_ORDER: PaletteId[] = ['vermilion', 'evergreen', 'cobalt', 'mulberry', 'ochre', 'ink', 'dusk'];
 
 export const TYPEFACES: Record<TypefaceId, Typeface> = {
   modern: {
@@ -104,9 +126,22 @@ export const TYPEFACES: Record<TypefaceId, Typeface> = {
     blurbWeight: 480,
     blurbLetterSpacing: -0.006,
   },
+  literary: {
+    id: 'literary',
+    name: 'Literary',
+    hint: 'Newsreader',
+    family: '"Newsreader Variable", Georgia, "Times New Roman", serif',
+    weight: 500,
+    letterSpacing: -0.02,
+    lineHeight: 0.98,
+    maxSize: 88,
+    canvasFont: '500 100px "Newsreader Variable"',
+    blurbWeight: 400,
+    blurbLetterSpacing: 0,
+  },
 };
 
-export const TYPEFACE_ORDER: TypefaceId[] = ['modern', 'classic', 'soft'];
+export const TYPEFACE_ORDER: TypefaceId[] = ['modern', 'classic', 'soft', 'literary'];
 
 export interface ArtPreset {
   id: PresetArtId;
@@ -120,6 +155,9 @@ export const ART_PRESETS: ArtPreset[] = [
   { id: 'solstice', name: 'Solstice', swatchBg: '#fbf5ee', image: solsticeArt },
   { id: 'botanica', name: 'Botanica', swatchBg: '#f7f5ef', image: botanicaArt },
   { id: 'atlas', name: 'Atlas', swatchBg: '#f4f5f4', image: atlasArt },
+  { id: 'harbor', name: 'Harbor', swatchBg: '#f3f6f8', image: harborArt },
+  { id: 'lantern', name: 'Lantern', swatchBg: '#fbf6ee', image: lanternArt },
+  { id: 'orchard', name: 'Orchard', swatchBg: '#f8f6ef', image: orchardArt },
 ];
 
 export const OWL_URL = owlUrl;
@@ -360,22 +398,39 @@ export function isBook(value: unknown): value is Book {
   );
 }
 
-export function loadStoredBook(): Book {
+export const bookStorageKey = (userId: string) => `${STORAGE_KEY}.${userId}`;
+
+/** Loads the account's draft. The first account to sign in on this browser inherits the draft saved before login was required. */
+export function loadStoredBook(userId: string): Book {
+  const key = bookStorageKey(userId);
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    let raw = localStorage.getItem(key);
+    if (!raw) {
+      raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        localStorage.setItem(key, raw);
+        localStorage.removeItem(STORAGE_KEY);
+      }
+    }
     if (!raw) return SAMPLE_BOOK;
     const parsed: unknown = JSON.parse(raw);
     if (isBook(parsed)) {
+      const book: Book = { ...parsed, agendaComments: comments(parsed.agendaComments), passageComments: comments(parsed.passageComments) };
       // Guard against a missing or unknown preset id from an older draft.
-      if (parsed.artwork.kind === 'preset' && !ART_PRESETS.some((a) => a.id === (parsed.artwork as { id: string }).id)) {
-        return { ...parsed, artwork: { kind: 'preset', id: 'owl' } };
+      if (book.artwork.kind === 'preset' && !ART_PRESETS.some((a) => a.id === (book.artwork as { id: string }).id)) {
+        return { ...book, artwork: { kind: 'preset', id: 'owl' } };
       }
-      return parsed;
+      return book;
     }
   } catch {
     // Ignore malformed drafts and fall back to the sample.
   }
   return SAMPLE_BOOK;
+}
+
+function comments<T extends { id: string; text: string }>(value: unknown): T[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter((c) => c && typeof c.id === 'string' && typeof c.text === 'string') as T[];
 }
 
 export function slugifyFilename(title: string): string {
